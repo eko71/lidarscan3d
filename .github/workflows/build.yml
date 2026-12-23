@@ -36,7 +36,10 @@ jobs:
         run: |
           set -euo pipefail
           if [ -f Sources/TSDFPoissonReconstructor.swift ]; then
-            sed -i '' 's/sampleData as NSData/sampleData/' Sources/TSDFPoissonReconstructor.swift
+            sed -i '' 's/sampleData as NSData/sampleData/g' Sources/TSDFPoissonReconstructor.swift
+            sed -i '' 's/nativeData as Data/nativeData/g' Sources/TSDFPoissonReconstructor.swift
+            echo "----- TSDF data compatibility checks -----"
+            grep -n -E 'sampleData as NSData|nativeData as Data' Sources/TSDFPoissonReconstructor.swift && exit 1 || true
           fi
           python3 - <<'PY'
           from pathlib import Path
