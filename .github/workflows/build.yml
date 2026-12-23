@@ -40,16 +40,16 @@ jobs:
           fi
           python3 - <<'PY'
           from pathlib import Path
+          import re
           p = Path("Sources/ScanStore.swift")
           s = p.read_text()
-          old = """            // meta en son: yarım kalan kayıt listede görünmez
-            try JSONEncoder().encode(meta).write(to: folder.appendingPathComponent("meta.json"), options: .atomic)"""
-          new = """            // meta en son: yarım kalan kayıt listede görünmez
-                      let meta = ScanMeta(id: id, name: d.name, date: d.date, analysis: d.analysis)
-                      try JSONEncoder().encode(meta).write(to: folder.appendingPathComponent("meta.json"), options: .atomic)"""
-          if old not in s:
-              raise SystemExit("ScanStore metadata insertion point not found")
-          p.write_text(s.replace(old, new, 1))
+          declaration = "let meta = ScanMeta(id: id, name: d.name, date: d.date, analysis: d.analysis)"
+          if declaration not in s:
+              pattern = r'(?m)^(\s*)try JSONEncoder\(\)\.encode\(meta\)'
+              s, count = re.subn(pattern, lambda m: m.group(1) + declaration + "\\n" + m.group(1) + m.group(0).lstrip(), s, count=1)
+              if count != 1:
+                  raise SystemExit("ScanStore metadata encode line not found")
+              p.write_text(s)
           PY
           echo "----- ScanStore.swift -----"
           nl -ba Sources/ScanStore.swift | sed -n '1,180p'
