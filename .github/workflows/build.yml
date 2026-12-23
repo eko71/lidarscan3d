@@ -31,6 +31,18 @@ jobs:
           test -d Sources
           test -d ThirdParty/PoissonRecon/Src
 
+      - name: Apply Swift compatibility fixes and inspect remaining compile context
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f Sources/TSDFPoissonReconstructor.swift ]; then
+            sed -i '' 's/sampleData as NSData/sampleData/' Sources/TSDFPoissonReconstructor.swift
+          fi
+          echo "----- ScanStore.swift lines 45-70 -----"
+          nl -ba Sources/ScanStore.swift | sed -n '45,70p'
+          echo "----- TSDFPoissonReconstructor.swift lines 138-150 -----"
+          nl -ba Sources/TSDFPoissonReconstructor.swift | sed -n '138,150p'
+
       - name: Prepare asset catalog
         shell: bash
         run: |
