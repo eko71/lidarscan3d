@@ -46,7 +46,7 @@ jobs:
           declaration = "let meta = ScanMeta(id: id, name: d.name, date: d.date, analysis: d.analysis)"
           if declaration not in s:
               pattern = r'(?m)^(\s*)try JSONEncoder\(\)\.encode\(meta\)'
-              s, count = re.subn(pattern, lambda m: m.group(1) + declaration + "\\n" + m.group(1) + m.group(0).lstrip(), s, count=1)
+              s, count = re.subn(pattern, lambda m: m.group(1) + declaration + "\n" + m.group(1) + m.group(0).lstrip(), s, count=1)
               if count != 1:
                   raise SystemExit("ScanStore metadata encode line not found")
               p.write_text(s)
