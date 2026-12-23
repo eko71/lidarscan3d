@@ -32,13 +32,16 @@ jobs:
           test -d ThirdParty/PoissonRecon/Src
 
       - name: Prepare asset catalog
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p Sources/Assets.xcassets
           if [ -d Sources/AppIcon.appiconset ]; then
-            mv Sources/AppIcon.appiconset Sources/Assets.xcassets/
+            mkdir -p Sources/Assets.xcassets/AppIcon.appiconset
+            rsync -a Sources/AppIcon.appiconset/ Sources/Assets.xcassets/AppIcon.appiconset/
           fi
-          if [ -f Sources/Contents.json ]; then
-            mv Sources/Contents.json Sources/Assets.xcassets/
+          if [ -f Sources/Contents.json ] && [ ! -f Sources/Assets.xcassets/Contents.json ]; then
+            cp Sources/Contents.json Sources/Assets.xcassets/Contents.json
           fi
 
       - name: Install XcodeGen
