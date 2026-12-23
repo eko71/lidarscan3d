@@ -43,7 +43,7 @@ jobs:
           p = Path("Sources/ScanStore.swift")
           s = p.read_text()
           old = """            // meta en son: yarım kalan kayıt listede görünmez
-                      try JSONEncoder().encode(meta).write(to: folder.appendingPathComponent("meta.json"), options: .atomic)"""
+            try JSONEncoder().encode(meta).write(to: folder.appendingPathComponent("meta.json"), options: .atomic)"""
           new = """            // meta en son: yarım kalan kayıt listede görünmez
                       let meta = ScanMeta(id: id, name: d.name, date: d.date, analysis: d.analysis)
                       try JSONEncoder().encode(meta).write(to: folder.appendingPathComponent("meta.json"), options: .atomic)"""
