@@ -39,9 +39,14 @@ jobs:
           if [ -d Sources/AppIcon.appiconset ]; then
             mkdir -p Sources/Assets.xcassets/AppIcon.appiconset
             rsync -a Sources/AppIcon.appiconset/ Sources/Assets.xcassets/AppIcon.appiconset/
+            rm -rf Sources/AppIcon.appiconset
           fi
-          if [ -f Sources/Contents.json ] && [ ! -f Sources/Assets.xcassets/Contents.json ]; then
+          if [ -f Sources/Contents.json ]; then
             cp Sources/Contents.json Sources/Assets.xcassets/Contents.json
+            rm -f Sources/Contents.json
+          fi
+          if [ ! -f Sources/Assets.xcassets/Contents.json ]; then
+            printf '%s\\n' '{"info":{"author":"xcode","version":1}}' > Sources/Assets.xcassets/Contents.json
           fi
 
       - name: Install XcodeGen
