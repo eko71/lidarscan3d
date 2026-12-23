@@ -38,6 +38,19 @@ jobs:
           if [ -f Sources/TSDFPoissonReconstructor.swift ]; then
             sed -i '' 's/sampleData as NSData/sampleData/' Sources/TSDFPoissonReconstructor.swift
           fi
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("Sources/ScanStore.swift")
+          s = p.read_text()
+          old = """            // meta en son: yarım kalan kayıt listede görünmez
+                      try JSONEncoder().encode(meta).write(to: folder.appendingPathComponent("meta.json"), options: .atomic)"""
+          new = """            // meta en son: yarım kalan kayıt listede görünmez
+                      let meta = ScanMeta(id: id, name: d.name, date: d.date, analysis: d.analysis)
+                      try JSONEncoder().encode(meta).write(to: folder.appendingPathComponent("meta.json"), options: .atomic)"""
+          if old not in s:
+              raise SystemExit("ScanStore metadata insertion point not found")
+          p.write_text(s.replace(old, new, 1))
+          PY
           echo "----- ScanStore.swift -----"
           nl -ba Sources/ScanStore.swift | sed -n '1,180p'
           echo "----- Metadata model declarations -----"
