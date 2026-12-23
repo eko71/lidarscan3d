@@ -51,6 +51,21 @@ jobs:
                   raise SystemExit("ScanStore metadata encode line not found")
               p.write_text(s)
           PY
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("Sources/PoissonBridge.mm")
+          s = p.read_text()
+          old = "using Implicit = typename ReconType::template Implicit<Real, Dim, FEMSigs>;"
+          new = "using Implicit = PoissonRecon::Reconstructor::Implicit<Real, Dim, FEMSigs>;"
+          if old in s:
+              s = s.replace(old, new, 1)
+              p.write_text(s)
+              print("Patched PoissonRecon Implicit type alias")
+          elif new in s:
+              print("PoissonRecon Implicit type alias already patched")
+          else:
+              raise SystemExit("PoissonBridge Implicit alias not found; refusing blind patch")
+          PY
           echo "----- ScanStore.swift -----"
           nl -ba Sources/ScanStore.swift | sed -n '1,180p'
           echo "----- Metadata model declarations -----"
