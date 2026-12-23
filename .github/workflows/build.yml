@@ -1,23 +1,62 @@
 name: Build IPA
 on:
   push:
+    paths-ignore:
+      - "*.ipa"
   workflow_dispatch:
+
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      - run: brew install xcodegen
-      - run: xcodegen generate
-      - run: |
+
+      - name: Import project ZIP if uploaded
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP_FILE="$(find . -maxdepth 1 -type f -iname '*.zip' -print -quit || true)"
+          if [ -n "$ZIP_FILE" ]; then
+            mkdir -p /tmp/lidarscan-source
+            unzip -q "$ZIP_FILE" -d /tmp/lidarscan-source
+            SOURCE_ROOT="$(find /tmp/lidarscan-source -mindepth 1 -maxdepth 1 -type d -print -quit)"
+            if [ -z "$SOURCE_ROOT" ]; then
+              echo "ZIP içinde proje klasörü bulunamadı."
+              exit 1
+            fi
+            rsync -a --exclude='.github/' "$SOURCE_ROOT"/ ./
+          fi
+
+      - name: Prepare asset catalog
+        run: |
+          mkdir -p Sources/Assets.xcassets
+          if [ -d Sources/AppIcon.appiconset ]; then
+            mv Sources/AppIcon.appiconset Sources/Assets.xcassets/
+          fi
+          if [ -f Sources/Contents.json ]; then
+            mv Sources/Contents.json Sources/Assets.xcassets/
+          fi
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned iOS app
+        run: |
           xcodebuild -project LiDARScan3D.xcodeproj -scheme LiDARScan3D \
             -configuration Release -sdk iphoneos -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
-      - run: |
-          mkdir Payload
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/LiDARScan3D.app Payload/
           zip -qr LiDARScan3D.ipa Payload
+
       - uses: actions/upload-artifact@v4
         with:
           name: LiDARScan3D-ipa
           path: LiDARScan3D.ipa
+          retention-days: 7
