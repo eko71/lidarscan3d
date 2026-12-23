@@ -19,13 +19,17 @@ jobs:
           if [ -n "$ZIP_FILE" ]; then
             mkdir -p /tmp/lidarscan-source
             unzip -q "$ZIP_FILE" -d /tmp/lidarscan-source
-            SOURCE_ROOT="$(find /tmp/lidarscan-source -mindepth 1 -maxdepth 1 -type d -print -quit)"
-            if [ -z "$SOURCE_ROOT" ]; then
-              echo "ZIP içinde proje klasörü bulunamadı."
+            PROJECT_YML="$(find /tmp/lidarscan-source -name project.yml -type f -print -quit)"
+            if [ -z "$PROJECT_YML" ]; then
+              echo "ZIP içinde project.yml bulunamadı."
               exit 1
             fi
-            rsync -a --exclude='.github/' "$SOURCE_ROOT"/ ./
+            PROJECT_ROOT="$(dirname "$PROJECT_YML")"
+            rsync -a --exclude='.github/' "$PROJECT_ROOT"/ ./
           fi
+          test -f project.yml
+          test -d Sources
+          test -d ThirdParty/PoissonRecon/Src
 
       - name: Prepare asset catalog
         run: |
